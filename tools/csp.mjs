@@ -4,14 +4,15 @@
  * against the pages. No dependencies (Node built-ins only).
  *
  * Why this exists (2026-12-09): every page loads the self-hosted Umami tracker
- * from stats.knowles.family with no integrity control. Rob ruled for a CSP
- * allow-list rather than an SRI pin (a pin breaks on every Umami upgrade). The
- * policy below names every origin the pages use and nothing else, and it limits
- * where a page (or a hostile copy of the tracker) can send data.
+ * from stats.knowles.family. The policy below names every origin the pages use
+ * and nothing else, and it limits where a page (or a hostile copy of the
+ * tracker) can send data.
  *
  * What it does NOT do: it cannot stop a compromised stats.knowles.family from
- * serving hostile script. That origin is on the list, so its script runs, and it
- * can still send data back to its own /api/send. See the PR for the full list.
+ * serving hostile script. That job belongs to the integrity pin on the tracker
+ * tag (Rob's ruling 2026-12-09 18:14 ET: keep this allow-list AND pin), kept
+ * current by tools/pin-stats.mjs. The integrity and crossorigin attributes do
+ * not change this policy or the nginx line it prints.
  *
  * Response headers are set in nginx on the serving box, not in this repo. This
  * tool prints the exact nginx lines; it never edits nginx.
