@@ -40,7 +40,7 @@
       '<div class="ita-search-panel" role="dialog" aria-modal="true" aria-label="Site search">' +
       '<div class="ita-search-head"><span class="ita-search-title">Search the site</span>' +
       '<button type="button" class="ita-search-close" aria-label="Close search">Esc</button></div>' +
-      '<div class="ita-search-status" hidden></div>' +
+      '<div class="ita-search-status" role="status" hidden></div>' +
       '<div id="ita-search-ui"></div></div>';
     document.body.appendChild(overlay);
     overlay.addEventListener("mousedown", function (e) { if (e.target === overlay) close(); });
@@ -179,12 +179,35 @@
   /* The sticky nav wraps to two rows on narrow viewports, so its height is not
      a constant. Publish the measured value; search.css carries a fallback so a
      failure here degrades to a reasonable guess rather than to zero. */
+  /* PE-536 (WCAG 2.4.11 Focus Not Obscured): six pages carry a sticky bar of
+     their own (framework controls, matrix filters, clusters and references
+     jumpers, start and wellness jump bars). Those bars used top:0 and slid in
+     UNDER the z-index:1000 site nav, so the controls in them were hidden while
+     still taking focus. The nav height is published as --ita-nav-h and the bars
+     dock below it; the anchor offset now counts the tallest such bar too, so a
+     focused or linked element is not scrolled in underneath either of them. */
+  var PAGE_STICKY = ".sticky-controls,.filters,.section-jumpers,.jump-nav,[style*='position:sticky']";
   function syncAnchorOffset() {
     var nav = document.querySelector(".site-nav");
     if (!nav) return;
     var h = Math.round(nav.getBoundingClientRect().height);
-    if (h > 0) document.documentElement.style.setProperty("--ita-anchor-offset", (h + 8) + "px");
+    if (h <= 0) return;
+    var extra = 0, bars = document.querySelectorAll(PAGE_STICKY), i, bh;
+    for (i = 0; i < bars.length; i++) {
+      if (getComputedStyle(bars[i]).position !== "sticky") continue;
+      bh = bars[i].getBoundingClientRect().height;
+      if (bh > extra) extra = bh;
+    }
+    var root = document.documentElement.style;
+    root.setProperty("--ita-nav-h", h + "px");
+    root.setProperty("--ita-anchor-offset", (h + Math.round(extra) + 8) + "px");
   }
+  var syncQueued = false;
+  window.addEventListener("resize", function () {
+    if (syncQueued) return;
+    syncQueued = true;
+    setTimeout(function () { syncQueued = false; syncAnchorOffset(); }, 150);
+  });
 
   function readHighlightTerms() {
     if (!window.URLSearchParams) return null;
@@ -326,7 +349,67 @@
     if (combo && (!overlay || overlay.hidden)) { e.preventDefault(); open(); }
   });
 
+  /* --- PE-536: keyboard support for the page dialogs ---------------------
+     framework.html opens its two dialogs (.modal-overlay, the job description
+     and the career roadmap) by adding the class "active" from its own inline
+     script. That script is left as it is, because the CSP work hashes inline
+     scripts, so the keyboard half of the dialog pattern lives here instead:
+     when a dialog opens, focus moves into it; Tab and Shift+Tab stay inside it;
+     Escape closes it; and focus goes back to the control that opened it.
+     WCAG 2.1.1, 2.4.3, 4.1.2. */
+  var DIALOG_FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  function openDialogOverlay() { return document.querySelector(".modal-overlay.active"); }
+  function wireDialogs() {
+    var ovs = document.querySelectorAll(".modal-overlay"), i;
+    if (!ovs.length || !window.MutationObserver) return;
+    for (i = 0; i < ovs.length; i++) (function (ov) {
+      var isOpen = false, opener = null;
+      new MutationObserver(function () {
+        var now = ov.classList.contains("active");
+        if (now && !isOpen) {
+          isOpen = true;
+          opener = document.activeElement;
+          var d = ov.querySelector('[role="dialog"]') || ov.firstElementChild || ov;
+          if (!d.hasAttribute("tabindex")) d.setAttribute("tabindex", "-1");
+          try { d.focus({ preventScroll: true }); } catch (err) { d.focus(); }
+        } else if (!now && isOpen) {
+          isOpen = false;
+          if (opener && opener.focus && document.documentElement.contains(opener)) opener.focus();
+          opener = null;
+        }
+      }).observe(ov, { attributes: true, attributeFilter: ["class"] });
+    })(ovs[i]);
+    document.addEventListener("keydown", function (e) {
+      var ov = openDialogOverlay();
+      if (!ov) return;
+      if (e.key === "Escape") { ov.classList.remove("active"); return; }
+      if (e.key !== "Tab") return;
+      var f = ov.querySelectorAll(DIALOG_FOCUSABLE), list = [], j;
+      for (j = 0; j < f.length; j++) if (f[j].getClientRects().length) list.push(f[j]);
+      if (!list.length) { e.preventDefault(); return; }
+      var first = list[0], last = list[list.length - 1], a = document.activeElement;
+      var atStart = a === first || list.indexOf(a) === -1;
+      if (!ov.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && atStart) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+
+  /* PE-536 (WCAG 2.5.3 Label in Name): each page's inline script restores a
+     saved dark theme by relabelling the toggle "Light" but leaves its
+     aria-label at "Toggle dark mode", so speech users saying what they see
+     ("click Light") missed it. Set the label the page's own toggleTheme()
+     would have set. A click still relabels it as before. */
+  function syncThemeLabel() {
+    var b = document.getElementById("theme-btn");
+    if (!b) return;
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+
   function wire() {
+    wireDialogs();
+    syncThemeLabel();
     var btn = document.getElementById("ita-search-open");
     if (btn) btn.addEventListener("click", open);
     syncAnchorOffset();

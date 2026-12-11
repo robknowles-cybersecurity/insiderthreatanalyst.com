@@ -86,9 +86,13 @@
 .principle-body{font-size:0.78rem;color:var(--fg2);line-height:1.6}
 
 .quote{background:var(--warm-bg);border-left:3px solid var(--warm);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:1.25rem 0;font-size:0.82rem;color:var(--warm-fg);font-style:italic;line-height:1.65}
-.quote cite{display:block;margin-top:0.35rem;font-style:normal;font-size:0.72rem;opacity:0.8}
+.quote cite{display:block;margin-top:0.35rem;font-style:normal;font-size:0.72rem}
 
 .jump-nav{display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;padding:0.55rem 1rem;max-width:1000px;margin:0 auto;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid transparent;transition:all 0.3s}
+/* PE-536 (WCAG 2.4.11, 1.4.10): the sticky jump bar inside main docks under the sticky site nav (search.js sets --ita-nav-h) instead of sliding beneath it, and scrolls with the page when the viewport is too short to spare the room */
+@media(max-height:500px){main [style*="position:sticky"]{position:static!important}}
+/* PE-536 (WCAG 2.4.11): this page has two sticky jump bars. Once both were stuck the second covered the first completely, so its links took focus out of sight. The first now scrolls away with the page and the second (inside main) stays sticky. */
+.jump-nav{position:static}
 .jump-nav.stuck{background:var(--bg2);border-bottom-color:var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
 [data-theme="dark"] .jump-nav.stuck{background:var(--bg3);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
 .jump-link.active{color:var(--accent) !important;border-color:var(--accent) !important;background:var(--accent-bg) !important;font-weight:600}
@@ -174,7 +178,7 @@
 <p style="font-size:0.72rem;color:var(--fg3);margin-top:0.75rem;font-style:italic">Life pro tip: eat Cheetos with chopsticks to keep your keyboard clean. Your SIEM queries will thank you.</p>
 </div>
 
-<div style="position:sticky;top:0;z-index:50;background:var(--bg);padding:0.5rem 0;margin-bottom:1rem;border-bottom:1px solid var(--border);display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;font-size:0.7rem;transition:background 0.3s">
+<div style="position:sticky;top:var(--ita-nav-h,0px);z-index:50;background:var(--bg);padding:0.5rem 0;margin-bottom:1rem;border-bottom:1px solid var(--border);display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;font-size:0.7rem;transition:background 0.3s">
 <a href="#reality" style="padding:0.25rem 0.6rem;border:1px solid var(--border);border-radius:5px;text-decoration:none;color:var(--fg3);transition:all 0.15s">⚡ Reality</a>
 <a href="#leadership" style="padding:0.25rem 0.6rem;border:1px solid var(--border);border-radius:5px;text-decoration:none;color:var(--fg3);transition:all 0.15s">🛡 Leadership</a>
 <a href="#mental" style="padding:0.25rem 0.6rem;border:1px solid var(--border);border-radius:5px;text-decoration:none;color:var(--fg3);transition:all 0.15s">🧠 Mental health</a>
@@ -423,7 +427,7 @@ Your organization invested years developing your skills, clearances, and institu
 
 </main>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>
