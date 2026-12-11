@@ -1,0 +1,5 @@
+{
+  "scriptUrl": "https://stats.knowles.family/script.js",
+  "origins": ["https://insiderthreatanalyst.com", "https://www.insiderthreatanalyst.com"],
+  "gate": "off"
+}
