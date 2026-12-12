@@ -30,8 +30,8 @@
    that need extra tokens (--green, --ksa-*, --c1..--c5, ...) declare only
    the additions in their own inline block; they inherit everything here.
    -------------------------------------------------------------------------- */
-[data-theme="light"]{--bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--fg:#0a1628;--fg2:#2a3a52;--fg3:#5a6a7f;--fg4:#5a6a7f;--border:#e2e8f0;--border2:#cbd5e1;--accent:#2563eb;--accent-bg:#eff6ff;--accent2:#0c7d73;--accent2-bg:#f0fdfa;--header-bg:#0f172a;--header-fg:#f8fafc;--card-shadow:0 1px 3px rgba(15,23,42,0.08)}
-[data-theme="dark"]{--bg:#0c1222;--bg2:#162032;--bg3:#1e2d44;--fg:#f1f5f9;--fg2:#cbd5e1;--fg3:#94a3b8;--fg4:#94a3b8;--border:#253550;--border2:#3a5070;--accent:#6cb4ff;--accent-bg:#1a3358;--accent2:#34d9c3;--accent2-bg:#0f3d38;--header-bg:#0c1424;--header-fg:#f1f5f9;--card-shadow:0 1px 4px rgba(0,0,0,0.35),0 0 0 1px rgba(100,180,255,0.04)}
+[data-theme="light"]{--bg:#f8fafc;--bg2:#fff;--bg3:#f1f5f9;--fg:#0a1628;--fg2:#2a3a52;--fg3:#5a6a7f;--fg4:#5a6a7f;--border:#e2e8f0;--border2:#cbd5e1;--accent:#2563eb;--accent-bg:#eff6ff;--accent2:#0c7d73;--accent2-bg:#f0fdfa;--border-ui:#7c8aa0;--header-bg:#0f172a;--header-fg:#f8fafc;--card-shadow:0 1px 3px rgba(15,23,42,0.08)}
+[data-theme="dark"]{--bg:#0c1222;--bg2:#162032;--bg3:#1e2d44;--fg:#f1f5f9;--fg2:#cbd5e1;--fg3:#94a3b8;--fg4:#94a3b8;--border:#253550;--border2:#3a5070;--accent:#6cb4ff;--accent-bg:#1a3358;--accent2:#34d9c3;--accent2-bg:#0f3d38;--border-ui:#64748b;--header-bg:#0c1424;--header-fg:#f1f5f9;--card-shadow:0 1px 4px rgba(0,0,0,0.35),0 0 0 1px rgba(100,180,255,0.04)}
 
 
 /* --------------------------------------------------------------------------
@@ -105,9 +105,13 @@ html.no-transition,html.no-transition *,html.no-transition *::before,html.no-tra
 
 /* --------------------------------------------------------------------------
    6. ACCENT STRIPE
+   PE-536 (WCAG 2.2.2): one 5 s sweep, then it rests. It used to loop forever
+   with no way to pause it; motion that starts on its own must stop within
+   five seconds. The keyframes start and end on the same frame, so it settles
+   without a jump.
    -------------------------------------------------------------------------- */
-.accent-stripe{height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;animation:shimmer 8s ease infinite}
-[data-theme="dark"] .accent-stripe{height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;animation:shimmer 8s ease infinite}
+.accent-stripe{height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;animation:shimmer 5s ease 1}
+[data-theme="dark"] .accent-stripe{height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;animation:shimmer 5s ease 1}
 @keyframes shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 
 
@@ -129,14 +133,20 @@ html.no-transition,html.no-transition *,html.no-transition *::before,html.no-tra
 .feedback-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.55rem;cursor:pointer;font-size:1rem;line-height:1;transition:all 0.15s;color:var(--fg)}
 .feedback-btn:hover{transform:scale(1.15);border-color:var(--accent)}
 .feedback-btn.voted{opacity:0.4;pointer-events:none}
+/* PE-536 (WCAG 2.5.8): the phone-width padding left these 22px tall; 24px is the minimum target */
+.feedback-btn{min-width:24px;min-height:24px}
 .feedback-thanks{display:none;font-size:0.7rem;color:var(--accent2);font-weight:500}
 
 
 /* --------------------------------------------------------------------------
    9. BACK TO TOP
    -------------------------------------------------------------------------- */
-.btt{position:fixed;right:1.5rem;bottom:4rem;z-index:90;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.2);opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.3s;transform:translateY(8px)}
-.btt.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+.btt{position:fixed;right:1.5rem;bottom:4rem;z-index:90;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,0.2);opacity:0;pointer-events:none;visibility:hidden;transition:opacity 0.3s,transform 0.3s,visibility 0s linear 0.3s;transform:translateY(8px)}
+.btt.visible{opacity:1;pointer-events:auto;visibility:visible;transition:opacity 0.3s,transform 0.3s,visibility 0s;transform:translateY(0)}
+/* PE-536 (WCAG 2.4.7 / 2.4.11): while hidden the button was transparent but still
+   in the tab order, so keyboard focus landed on something nobody could see.
+   visibility:hidden takes it out of the tab order until it is shown; the delay
+   lets the fade-out finish first. */
 .btt:hover{opacity:1;transform:translateY(-2px)}
 [data-theme="dark"] .btt{background:linear-gradient(135deg,#3b82f6,#6cb4ff);box-shadow:0 2px 12px rgba(0,0,0,0.4),0 0 8px rgba(108,180,255,0.15)}
 @media(max-width:600px){.btt{right:1rem;bottom:3.5rem;width:2rem;height:2rem;font-size:0.85rem}}
@@ -146,7 +156,35 @@ html.no-transition,html.no-transition *,html.no-transition *::before,html.no-tra
    10. ACCESSIBILITY
    -------------------------------------------------------------------------- */
 .skip-link{position:absolute;top:-40px;left:0;background:var(--accent);color:#fff;padding:0.5rem 1rem;z-index:9999;font-size:0.85rem;text-decoration:none;border-radius:0 0 4px 0;transition:top 0.2s}.skip-link:focus{top:0}
+/* PE-536 (WCAG 1.4.3): in dark the skip link was white on #6cb4ff (2.19:1); dark text is 8.54:1 */
+[data-theme="dark"] .skip-link{color:#0c1222}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* PE-536: WCAG 2.2 AA pass (2026-12-10).
+   Visually hidden text, still read by screen readers. */
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* 2.4.4 / G201: say when a link opens a new tab. The visible text is unchanged;
+   the alternative-text form of content adds the words to the link's accessible
+   name only. Browsers without that syntax drop the declaration and show nothing.
+   Absolutely positioned so the empty box is never a flex item and adds no gap. */
+a[target="_blank"]::after{content:"" / " (opens in a new tab)";position:absolute}
+/* 1.4.12 / 1.4.10: with user text spacing at 320px a long URL used as link
+   text (changelog) pushed the page sideways. Let unbreakable strings wrap
+   inside main; nothing changes unless a word would otherwise overflow. */
+main{overflow-wrap:break-word}
+/* 1.4.11: text inputs and selects need a boundary of at least 3:1 against the
+   page. --border-ui is that boundary (not on :focus, so each page's own focus
+   colour still applies) (light #7c8aa0 = 3.35:1 on --bg, dark
+   #64748b = 3.43:1 on --bg2); --border stays for decorative rules and cards. */
+input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(:focus),select:not(:focus),textarea:not(:focus){border-color:var(--border-ui)}
+/* 1.4.3: browser-default placeholder grey is about 2.3:1; use the muted text token. */
+::placeholder{color:var(--fg3);opacity:1}
+/* 2.4.11: the fixed "Helpful?" widget and back-to-top button sit over the
+   bottom of the viewport. scroll-padding-bottom keeps an element that keyboard
+   focus scrolls into view clear of them (search.css owns scroll-padding-top),
+   and on narrow screens the page gets room for its last footer line to scroll
+   above the widget. */
+html{scroll-padding-bottom:5rem}
+@media(max-width:768px){body:has(.feedback-widget){padding-bottom:3.5rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 

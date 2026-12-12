@@ -68,6 +68,10 @@ h3{font-family:var(--font-serif);font-size:1.15rem;font-weight:600;margin:2rem 0
 .level-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:0.85rem 1rem;margin-bottom:0.65rem;box-shadow:var(--card-shadow)}
 [data-theme="dark"] .level-card{box-shadow:var(--card-shadow),0 0 6px rgba(108,180,255,0.04)}
 .level-badge{display:inline-block;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--accent);color:#fff;margin-right:0.4rem}
+/* PE-536 (WCAG 1.4.3): white on the inline badge grounds was 3.67:1 (L1 #3b82f6), 3.74:1 (L2 #0d9488) and 2.14:1 (L4 #f59e0b). L1 and L2 move one shade darker (#2563eb 5.17:1, #0f766e 5.47:1); L4 keeps its amber and takes dark text (8.44:1). L3 and L5 already pass */
+.level-badge[style*="#3b82f6"]{background:#2563eb!important}
+.level-badge[style*="#0d9488"]{background:#0f766e!important}
+.level-badge[style*="#f59e0b"]{color:#0a1628}
 .level-title{font-weight:600;font-size:0.85rem;color:var(--fg)}
 .level-meta{font-size:0.7rem;color:var(--fg3);margin-top:0.2rem}
 .level-desc{font-size:0.78rem;color:var(--fg2);line-height:1.6;margin-top:0.35rem}
@@ -83,15 +87,21 @@ h3{font-family:var(--font-serif);font-size:1.15rem;font-weight:600;margin:2rem 0
 .cta a.btn-primary{display:inline-block;padding:0.5rem 1.5rem;background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:0.85rem}
 .cta a.btn-primary:hover{opacity:0.9}
 [data-theme="dark"] .cta a.btn-primary{background:linear-gradient(135deg,#3b82f6,#6cb4ff)}
+/* PE-536 (WCAG 1.4.3): dark theme: white on the #3b82f6 to #6cb4ff gradient fell to 2.18:1 at the light end, and to 1.6:1 on the teal button. Dark text instead: 5.07:1 at the darkest point, 10.5:1 on teal */
+[data-theme="dark"] .cta a.btn-primary{color:#0c1222}
 
 .top5{display:flex;gap:0.5rem;align-items:flex-start;padding:0.6rem 0;border-bottom:1px solid var(--border)}
 .top5:last-child{border-bottom:none}
 .top5-star{color:#f59e0b;font-size:1rem;flex-shrink:0;margin-top:0.1rem}
+/* PE-536 (WCAG 1.4.11): #f59e0b star was 2.15:1 in light; #d97706 is 3.19:1 */
+[data-theme="light"] .top5-star{color:#d97706}
 .top5-title{font-weight:600;font-size:0.82rem;color:var(--fg)}
 .top5-why{font-size:0.75rem;color:var(--fg2);line-height:1.55;margin-top:0.1rem}
 .top5-action{font-size:0.7rem;color:var(--accent);margin-top:0.2rem}
 
-.jump-nav{display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;padding:0.65rem 1rem;max-width:800px;margin:0 auto;position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid transparent;transition:all 0.3s}
+.jump-nav{display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;padding:0.65rem 1rem;max-width:800px;margin:0 auto;position:sticky;top:var(--ita-nav-h,0px);z-index:40;background:var(--bg);border-bottom:1px solid transparent;transition:all 0.3s}
+/* PE-536 (WCAG 2.4.11, 1.4.10): docks under the sticky site nav (search.js sets --ita-nav-h) instead of sliding beneath it; scrolls with the page when the viewport is too short to spare the room */
+@media(max-height:500px){.jump-nav{position:static}}
 .jump-nav.stuck{background:var(--bg2);border-bottom-color:var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
 [data-theme="dark"] .jump-nav.stuck{background:var(--bg3);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
 .jump-link.active{color:var(--accent) !important;border-color:var(--accent) !important;background:var(--accent-bg) !important;font-weight:600}
@@ -382,7 +392,7 @@ h3{font-family:var(--font-serif);font-size:1.15rem;font-weight:600;margin:2rem 0
 
 </main>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

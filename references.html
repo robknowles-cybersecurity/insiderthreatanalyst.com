@@ -46,7 +46,9 @@
 .hero h2{font-family:var(--font-serif);font-size:1.5rem;font-weight:600;margin-bottom:0.5rem}
 .hero p{font-size:0.85rem;color:var(--fg2);max-width:650px;margin:0 auto;line-height:1.7}
 
-.section-jumpers{position:sticky;top:0;z-index:40;background:var(--bg2);border-bottom:1px solid var(--border);padding:0.45rem 0;transition:all 0.3s;box-shadow:none}
+.section-jumpers{position:sticky;top:var(--ita-nav-h,0px);z-index:40;background:var(--bg2);border-bottom:1px solid var(--border);padding:0.45rem 0;transition:all 0.3s;box-shadow:none}
+/* PE-536 (WCAG 2.4.11, 1.4.10): docks under the sticky site nav (search.js sets --ita-nav-h) instead of sliding beneath it; scrolls with the page when the viewport is too short to spare the room */
+@media(max-height:500px){.section-jumpers{position:static}}
 .section-jumpers.stuck{box-shadow:0 2px 8px rgba(0,0,0,0.08)}
 [data-theme="dark"] .section-jumpers.stuck{box-shadow:0 2px 12px rgba(0,0,0,0.4)}
 .jumper-inner{max-width:900px;margin:0 auto;padding:0 1.5rem;display:flex;gap:0.3rem;flex-wrap:wrap;justify-content:center}
@@ -655,7 +657,7 @@
 </main>
 
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

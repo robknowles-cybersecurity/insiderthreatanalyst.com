@@ -57,7 +57,7 @@
 .form-group{margin-bottom:0.85rem}
 .form-label{display:block;font-size:0.72rem;font-weight:600;color:var(--fg3);margin-bottom:0.2rem}
 .form-input,.form-select,.form-textarea{width:100%;padding:0.5rem 0.65rem;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:0.82rem;color:var(--fg);background:var(--bg);transition:border-color 0.15s}
-.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.12)}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.12)}
 .form-textarea{min-height:120px;resize:vertical}
 .form-select{cursor:pointer}
 .form-hint{font-size:0.65rem;color:var(--fg4);margin-top:0.15rem}
@@ -219,7 +219,7 @@
 
 </main>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

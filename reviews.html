@@ -43,7 +43,9 @@ h1{font-family:var(--font-serif);font-size:1.25rem;font-weight:600}
 .theme-toggle{background:none;border:1px solid rgba(255,255,255,0.2);border-radius:6px;color:var(--header-fg);padding:0.3rem 0.6rem;font-family:inherit;font-size:0.68rem;cursor:pointer}
 .main{max-width:700px;margin:0 auto;padding:2rem 1.5rem}
 .review{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.5rem 1.75rem;margin-bottom:1.25rem;box-shadow:var(--card-shadow)}
+/* PE-536 (WCAG 1.4.11): the star rating is the only cue for the score; #f59e0b was 2.15:1 in light, #d97706 is 3.19:1 */
 .review-stars{color:#f59e0b;font-size:1.1rem;letter-spacing:2px;margin-bottom:0.5rem}
+[data-theme="light"] .review-stars{color:#d97706}
 .review-text{font-family:var(--font-serif);font-size:1.1rem;font-style:italic;color:var(--fg);line-height:1.7;margin-bottom:0.75rem}
 .review-author{font-size:0.75rem;color:var(--fg3)}
 .review-author strong{color:var(--fg2)}
