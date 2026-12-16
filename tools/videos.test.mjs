@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { findWithheld, tokens, phraseHash } from './videos-guard.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -170,6 +171,27 @@ test('videos come only from the one configured host, never pages.dev, and that h
       assert.ok(/^https:\/\/(stats\.knowles\.family\/script\.js|insiderthreatanalyst\.com\/)/.test(m[1]), `${p}: unexpected third-party load ${m[1]}`);
     }
   }
+});
+
+test('the media host: every episode page plays from https://media.insiderthreatanalyst.com/videos/ and the printed CSP allows exactly that for media', () => {
+  const HOST = 'https://media.insiderthreatanalyst.com';
+  assert.equal(cfg.video_url, `${HOST}/videos/{file}`);
+  const byNum = new Map(data.episodes.map((e) => [e.num, e]));
+  let sources = 0;
+  for (const p of pages) {
+    const m = p.match(/^videos\/(\d\d)\/index\.html$/);
+    if (!m) continue;
+    const srcs = [...read(p).matchAll(/<source\b[^>]*\bsrc="([^"]+)"/g)].map((x) => x[1]);
+    assert.deepEqual(srcs, [`${HOST}/videos/${byNum.get(m[1]).file}`], `${p}: video source`);
+    sources++;
+  }
+  assert.equal(sources, data.episodes.length, 'one source per released episode');
+  const policy = execFileSync(process.execPath, [join(ROOT, 'tools', 'csp.mjs'), '--policy'], { encoding: 'utf8' });
+  const dir = (name) => (policy.split(';').map((d) => d.trim()).find((d) => d.startsWith(name + ' ')) || '').split(/\s+/).slice(1);
+  assert.deepEqual(dir('media-src'), ["'self'", 'data:', HOST]);
+  assert.deepEqual(dir('img-src'), ["'self'", 'data:'], 'posters and thumbnails are same-origin; img-src must not widen');
+  const nginx = execFileSync(process.execPath, [join(ROOT, 'tools', 'csp.mjs'), '--nginx'], { encoding: 'utf8' });
+  assert.ok(nginx.includes(`media-src 'self' data: ${HOST};`), 'nginx line carries the media host on media-src');
 });
 
 test('the advertised switch: while false the pages are noindex and absent from manifest, sitemap and homepage', () => {

@@ -55,8 +55,8 @@ const SITE = {
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:"]],
     ["font-src", ["'self'"]],
-    // The explainer videos on /videos/NN/ are served from the explainers host (the origin in content/videos.config.json "video_url").
-    ["media-src", ["'self'", "data:", "https://explainers.insiderthreatanalyst.com"]],
+    // The explainer videos on /videos/NN/ are served from the media host (the origin in content/videos.config.json "video_url").
+    ["media-src", ["'self'", "data:", "https://media.insiderthreatanalyst.com"]],
     // Umami beacon, the feedback widget, and the Formspree fetch on framework.html. 'self' is Pagefind's index.
     ["connect-src", ["'self'", "https://stats.knowles.family/api/send", "https://feedback.insiderthreatanalyst.com/api/feedback", "https://formspree.io/f/mnjggonj"]],
     ["frame-src", ["'self'"]],
