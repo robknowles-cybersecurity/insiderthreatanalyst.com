@@ -30,7 +30,6 @@
 .vid-card h3 a:hover{color:var(--accent)}
 .vid-main .vid-summary{font-size:0.86rem;margin-bottom:0.4rem}
 .vid-main .vid-meta{font-size:0.8rem;color:var(--fg3);margin-bottom:0.5rem}
-.vid-num{display:inline-block;font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg2);background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:0 0.35rem;margin-right:0.35rem}
 
 .vid-main .vid-crumb{font-size:0.85rem;color:var(--fg3)}
 .vid-main .vid-lede{font-size:1.05rem;color:var(--fg)}

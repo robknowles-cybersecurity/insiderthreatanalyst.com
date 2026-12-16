@@ -1,5 +1,5 @@
 {
  "_comment": "Settings for the Videos section, read by tools/build-videos.mjs. After any change run: node tools/build-videos.mjs (and, when advertised changes, bash tools/build-nav.sh and the sitemap build).",
  "advertised": false,
- "video_url": "https://explainers.insiderthreatanalyst.com/videos/{file}"
+ "video_url": "https://media.insiderthreatanalyst.com/videos/{file}"
 }
