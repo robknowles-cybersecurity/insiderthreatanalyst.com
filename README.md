@@ -31,9 +31,46 @@ On-site search is powered by [Pagefind](https://pagefind.app) 1.5.2, pinned in
 deploy time under `/pagefind/` and is **not committed to this repository**, so the
 `/pagefind/` paths referenced by `assets/search.js` will not resolve here. The
 tooling that generates it is not mirrored either. The build scripts published here are
-`tools/build-nav.sh` (site nav) and `tools/build-high-risk-roles.mjs` (the High-Risk Roles
-register, generated from `content/high-risk-roles.json`). The site's page list lives in one
+`tools/build-nav.sh` (site nav), `tools/build-high-risk-roles.mjs` (the High-Risk Roles
+register, generated from `content/high-risk-roles.json`) and `tools/build-videos.mjs`
+(the Videos section, see below). The site's page list lives in one
 file, `_nav/pages.txt`; add a new page there and nowhere else.
+
+## Videos section (`/videos/`)
+
+The explainer videos get an index (`/videos/`), one page per released episode
+(`/videos/NN/`, the address printed on each video's end card) and a credits page
+(`/videos/credits/`). All of it is generated; nothing under `videos/` is edited by hand.
+
+- **Data:** `content/videos.json`, written by `node tools/import-videos.mjs <checkout>`
+  from a local checkout of the explainer series source (a private repository, so the
+  import is run by someone who has it). The import decides which episodes are released:
+  a finished, narrated, rendered episode that is not a draft and not on the withheld
+  list. It also copies the thumbnails into `videos/thumbs/`.
+- **Pages:** `node tools/build-videos.mjs` (`--check` verifies and changes nothing).
+- **Settings:** `content/videos.config.json`, two values.
+  - `video_url`: the one place that says where the video files are served. The pages
+    embed them from that host; no video file is in this repository. The same origin
+    must be on the `media-src` line of `tools/csp.mjs`.
+  - `advertised`: the one switch. While `false`, every videos page carries
+    `<meta name="robots" content="noindex">`, excludes itself from `_nav/pages.txt`
+    (so it is in no sitemap, search index or anchor check) and the homepage does not
+    mention it. To lift it: set `true`, run `node tools/build-videos.mjs`, then
+    `bash tools/build-nav.sh`, then the sitemap build, and commit. The script writes
+    the `page` lines into the marked block of `_nav/pages.txt` and one line into the
+    marked block of `index.html`.
+- **Withheld episodes:** unpublished episodes must never be named here, by number, slug
+  or title. Because this repository is public, their slugs and titles are stored only
+  as SHA-256 hashes in `content/videos.json`; `tools/videos-guard.mjs` compares word
+  windows against them. The import, the build and `npm test`
+  (`tools/videos.test.mjs`) all fail if one appears. A source row that
+  cross-references a withheld episode is dropped by the import and reported.
+- **Nav:** changing `_nav/nav.html` makes `node tools/build-videos.mjs --check` fail
+  until the videos pages are rebuilt, so run both builders after a nav edit.
+- **Captions:** the source has no subtitle files, so the pages carry no `<track>`.
+  Captions are drawn into the picture and each page has the full transcript.
+- **Licence:** the videos and their scripts are CC BY-NC-ND 4.0, not CC BY 4.0. See
+  `LICENSE-CONTENT.md`.
 
 ## Stats script pin (Subresource Integrity)
 
