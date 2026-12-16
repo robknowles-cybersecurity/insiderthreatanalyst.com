@@ -99,6 +99,7 @@ test('every videos page carries the licence line, a transcript where it is an ep
   for (const p of pages) {
     const html = read(p);
     assert.ok(html.includes('Video © 2026 Rob Knowles. <a href="/videos/credits/">CC BY-NC-ND 4.0</a>'), `${p}: licence line`);
+    assert.ok(/<footer class="footer">[\s\S]*Product and organisation names and marks shown in these videos belong to their owners\. No affiliation or endorsement is implied\.[\s\S]*<\/footer>/.test(html), `${p}: names-and-marks line in the footer`);
     assert.equal(html.split('<h1').length - 1, 1, `${p}: exactly one h1`);
     assert.ok(/<html lang="en">/.test(html), `${p}: lang`);
     assert.ok(html.includes('class="skip-link"') && html.includes('id="main-content"'), `${p}: skip link`);
@@ -131,9 +132,14 @@ test('the credits page is written for a public reader and never mentions 10, 31 
   for (const must of ['© 2026 Rob Knowles', 'CC BY-NC-ND 4.0', 'SIL Open Font License 1.1', 'DejaVu Sans Mono', 'Bitstream Vera', 'Arev', 'Kokoro-82M', 'Apache License 2.0']) {
     assert.ok(text.includes(must), `credits page lacks ${must}`);
   }
+  assert.ok(text.includes('Product and organisation names and marks shown in these videos belong to their owners. No affiliation or endorsement is implied.'), 'credits page lacks the names-and-marks line');
   const links = [...main.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(links, ['https://creativecommons.org/licenses/by-nc-nd/4.0/']);
   assert.ok(main.includes('>https://creativecommons.org/licenses/by-nc-nd/4.0/</a>'), 'the licence URL is shown as a plain link');
+});
+
+test('the names-and-marks line is on videos pages only', () => {
+  for (const p of ['index.html', 'about.html', 'papers/index.html']) assert.ok(!read(p).includes('names and marks shown in these videos'), `${p} carries the videos line`);
 });
 
 test('while unadvertised, no page outside videos/ links to /videos (nav, homepage, footers, anywhere)', () => {
