@@ -176,8 +176,7 @@ test('the advertised switch: while false the pages are noindex and absent from m
   const manifest = read('_nav/pages.txt').split('\n').filter((l) => /^(page|exclude)\s/.test(l));
   const sitemap = read('sitemap.xml');
   const home = read('index.html');
-  const block = /<!-- VIDEOS-HOME:BEGIN[^>]*-->([\s\S]*?)<!-- VIDEOS-HOME:END -->/.exec(home);
-  assert.ok(block, 'index.html has the VIDEOS-HOME markers');
+  assert.equal(home.includes('VIDEOS-HOME'), cfg.advertised, 'index.html carries the videos block only when advertised');
   for (const p of pages) {
     const html = read(p);
     const noindex = html.includes('<meta name="robots" content="noindex">');
@@ -192,7 +191,6 @@ test('the advertised switch: while false the pages are noindex and absent from m
   }
   if (!cfg.advertised) {
     assert.ok(!/\/videos/.test(sitemap), 'sitemap.xml must not list the videos while unadvertised');
-    assert.equal(block[1].trim(), '', 'the homepage block must be empty while unadvertised');
     assert.ok(!/href="\/?videos/.test(home.replace(/<!-- NAV:BEGIN -->[\s\S]*?<!-- NAV:END -->/, '')), 'the homepage body must not link the videos while unadvertised');
   }
 });

@@ -58,8 +58,8 @@ The explainer videos get an index (`/videos/`), one page per released episode
     mention it, and the site nav has no Videos link, so no page links to `/videos/`.
     The pages are still reachable by their address. To lift it: set `true`, run `node tools/build-videos.mjs`, then
     `bash tools/build-nav.sh`, then the sitemap build, and commit. The script writes
-    the `page` lines into the marked block of `_nav/pages.txt`, one line into the
-    marked block of `index.html`, and the Videos link into `_nav/nav.html` (after
+    the `page` lines into the marked block of `_nav/pages.txt`, one marked line into
+    `index.html`, and the Videos link into `_nav/nav.html` (after
     Papers), which `tools/build-nav.sh` then carries to every page.
 - **Withheld episodes:** unpublished episodes must never be named here, by number, slug
   or title. Because this repository is public, their slugs and titles are stored only

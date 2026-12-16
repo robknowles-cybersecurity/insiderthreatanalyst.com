@@ -379,8 +379,8 @@ data.episodes.forEach((e) => files.set(`videos/${e.num}/index.html`, episodePage
 files.set('videos/credits/index.html', creditsPage());
 
 // ---------------------------------------------------------------------------
-// The two managed blocks outside videos/: the page manifest and the homepage.
-// Both are empty while unadvertised.
+// Managed outside videos/: the block in the page manifest (empty while
+// unadvertised) and the homepage line.
 // ---------------------------------------------------------------------------
 function splice(path, begin, end, inner) {
   const src = read(path);
@@ -395,10 +395,24 @@ function splice(path, begin, end, inner) {
 const M_BEGIN = '# VIDEOS:BEGIN (managed by tools/build-videos.mjs; empty while content/videos.config.json has advertised false)';
 const M_END = '# VIDEOS:END';
 files.set(MANIFEST, splice(MANIFEST, M_BEGIN, M_END, ADVERTISED ? [...files.keys()].filter((p) => p.startsWith('videos/')).map((p) => `page ${p}\n`).join('') : ''));
-const H_BEGIN = '<!-- VIDEOS-HOME:BEGIN (managed by tools/build-videos.mjs; empty until the Videos section is advertised) -->';
+// Homepage: no trace while unadvertised (index.html stays byte-identical to what
+// it was). When advertised, one marked paragraph goes in after the paragraph
+// that ends the "What else is here?" companion-resource sentence.
+const H_BEGIN = '<!-- VIDEOS-HOME:BEGIN (managed by tools/build-videos.mjs) -->';
 const H_END = '<!-- VIDEOS-HOME:END -->';
-files.set(HOME, splice(HOME, H_BEGIN, H_END, ADVERTISED
-  ? `<p>There are also ${data.episodes.length} short <a href="videos/">explainer videos</a>, each with a transcript and its sources.</p>\n` : ''));
+const H_ANCHOR = 'a companion slide deck.</p>\n';
+{
+  let home = read(HOME);
+  const i = home.indexOf(H_BEGIN);
+  const j = home.indexOf(H_END);
+  if ((i < 0) !== (j < 0) || j < i) fail([`${HOME}: the VIDEOS-HOME markers are damaged`]);
+  if (i >= 0) home = home.slice(0, i) + home.slice(j + H_END.length + 1);
+  if (ADVERTISED) {
+    if (home.split(H_ANCHOR).length !== 2) fail([`${HOME}: could not find the one place for the videos line (the paragraph ending "a companion slide deck.")`]);
+    home = home.replace(H_ANCHOR, `${H_ANCHOR}${H_BEGIN}\n<p>There are also ${data.episodes.length} short <a href="videos/">explainer videos</a>, each with a transcript and its sources.</p>\n${H_END}\n`);
+  }
+  files.set(HOME, home);
+}
 
 // ---------------------------------------------------------------------------
 // Guard: no withheld episode anywhere in what is about to be written.
