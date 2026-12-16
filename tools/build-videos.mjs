@@ -233,7 +233,7 @@ function card(e) {
 <div class="vid-card-body">
 <h3><a href="/videos/${e.num}/">${esc(fullTitle(e))}</a></h3>
 <p class="vid-summary">${esc(e.summary)}</p>
-<p class="vid-meta"><span class="vid-num">${e.num}</span> <time datetime="${isoDur(e.seconds)}">${dur(e.seconds)}</time></p>
+<p class="vid-meta"><time datetime="${isoDur(e.seconds)}">${dur(e.seconds)}</time></p>
 </div>
 </li>`;
 }
@@ -270,7 +270,7 @@ function episodePage(e) {
   const out = [];
   out.push(`<p class="vid-crumb"><a href="/videos/">All videos</a> · <a href="/videos/#${trackId(e.track)}">${esc(e.track)}</a></p>`);
   out.push(`<p class="vid-lede">${esc(e.summary)}</p>`);
-  out.push(`<p class="vid-meta"><span class="vid-num">${e.num}</span> <time datetime="${isoDur(e.seconds)}">${dur(e.seconds)}</time></p>`);
+  out.push(`<p class="vid-meta"><time datetime="${isoDur(e.seconds)}">${dur(e.seconds)}</time></p>`);
   out.push('<figure class="vid-player">');
   out.push(`<video controls playsinline preload="none" width="1920" height="1080" poster="/videos/thumbs/${e.num}.jpg" aria-label="Video: ${esc(fullTitle(e))}" aria-describedby="vid-caption" data-episode="${e.num}">`);
   out.push(`<source src="${esc(src)}" type="video/mp4">`);

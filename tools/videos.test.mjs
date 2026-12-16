@@ -216,3 +216,49 @@ test('the advertised switch: while false the pages are noindex and absent from m
     assert.ok(!/href="\/?videos/.test(home.replace(/<!-- NAV:BEGIN -->[\s\S]*?<!-- NAV:END -->/, '')), 'the homepage body must not link the videos while unadvertised');
   }
 });
+
+// No visible episode number. The listing order (by track, then by number) made
+// the numbers jump around, so the pages show titles only; the numbers stay in
+// URLs, file names, ids and data- attributes, which a visitor does not read.
+// numberHits(html, num) returns every place a page shows episode number `num`:
+//   - any element whose class list holds "vid-num" (the old badge), any number;
+//   - a <p class="vid-meta"> holding anything but one <time> duration;
+//   - `num` as a standalone token (not inside a longer run of digits, so the
+//     "101" in "Analyst tech 101" does not count), or "#N" / "episode N" / "ep. N",
+//     in the <title>, the description and og: meta tags, every h1/h2/h3, every
+//     aria-label and alt attribute, and the breadcrumb line. (The vid-meta line
+//     is held to the duration alone above, so its seconds are not scanned.)
+function numberHits(html, num) {
+  const hits = [];
+  for (const m of html.matchAll(/\bclass="([^"]*)"/g)) if (m[1].split(/\s+/).includes('vid-num')) hits.push(`badge: ${m[0]}`);
+  for (const m of html.matchAll(/<p class="vid-meta">([\s\S]*?)<\/p>/g)) {
+    if (!/^<time datetime="PT\d+M\d+S">\d+ min \d\d s<\/time>$/.test(m[1])) hits.push(`vid-meta holds more than the duration: ${m[1]}`);
+  }
+  const n = String(Number(num));
+  const tok = new RegExp(`(?<![0-9])0?${n}(?![0-9])|#\\s*0?${n}(?![0-9])|\\b(?:episode|ep\\.?)\\s*0?${n}(?![0-9])`, 'i');
+  const spots = [
+    ...[...html.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => ['title', m[1]]),
+    ...[...html.matchAll(/<meta (?:name|property)="(?:description|og:title|og:description)" content="([^"]*)"/g)].map((m) => ['meta', m[1]]),
+    ...[...html.matchAll(/<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => [`h${m[1]}`, m[2].replace(/<[^>]*>/g, '')]),
+    ...[...html.matchAll(/\b(aria-label|alt)="([^"]*)"/g)].map((m) => [m[1], m[2]]),
+    ...[...html.matchAll(/<p class="vid-crumb">([\s\S]*?)<\/p>/g)].map((m) => ['crumb', m[1].replace(/<[^>]*>/g, '')]),
+  ];
+  for (const [where, text] of spots) if (tok.test(text)) hits.push(`${where}: ${text.trim().slice(0, 80)}`);
+  return hits;
+}
+
+test('no visible episode number: the check can fail, and no index card or episode page shows one', () => {
+  const old = '<title>Logs (video)</title><h3><a href="/videos/23/">Logs</a></h3><p class="vid-meta"><span class="vid-num">23</span> <time datetime="PT3M5S">3 min 05 s</time></p>';
+  assert.ok(numberHits(old, '23').length >= 2, 'the check must flag the old badge');
+  assert.ok(numberHits('<h3>Episode 23: Logs</h3>', '23').length, 'the check must flag a number in a heading');
+  assert.ok(numberHits('<video aria-label="Video: #23 Logs">', '23').length, 'the check must flag a number in an aria-label');
+  assert.deepEqual(numberHits('<title>Analyst tech 101: Logs (video)</title><p class="vid-meta"><time datetime="PT3M5S">3 min 05 s</time></p>', '01'), [], 'a number inside a title word is not an episode number');
+  const hits = [];
+  const index = read('videos/index.html');
+  const cards = [...index.matchAll(/<li class="vid-card" id="ep-(\d\d)">([\s\S]*?)<\/li>/g)];
+  assert.equal(cards.length, data.episodes.length, 'one card per episode');
+  for (const [, num, body] of cards) numberHits(body, num).forEach((h) => hits.push(`index card ${num}: ${h}`));
+  numberHits(index, '00').forEach((h) => hits.push(`index: ${h}`));
+  for (const e of data.episodes) numberHits(read(`videos/${e.num}/index.html`), e.num).forEach((h) => hits.push(`videos/${e.num}/: ${h}`));
+  assert.deepEqual(hits, []);
+});
