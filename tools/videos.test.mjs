@@ -103,7 +103,9 @@ test('every videos page carries the licence line, a transcript where it is an ep
     assert.ok(/<html lang="en">/.test(html), `${p}: lang`);
     assert.ok(html.includes('class="skip-link"') && html.includes('id="main-content"'), `${p}: skip link`);
     assert.ok(html.includes('id="theme-btn"') && html.includes('localStorage.getItem("ita-theme")'), `${p}: dark mode`);
-    assert.ok(/<nav class="site-nav"[\s\S]*<a href="\/videos\/"(?: class="nav-active")?>Videos<\/a>[\s\S]*<\/nav>/.test(html), `${p}: nav entry`);
+    const nav = /<nav class="site-nav"[\s\S]*?<\/nav>/.exec(html);
+    assert.ok(nav && nav[0].includes('<a href="/framework">Framework</a>'), `${p}: site nav`);
+    assert.equal(/href="\/videos\/"/.test(nav[0]), cfg.advertised, `${p}: the Videos nav link must follow the advertised switch`);
     const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
     levels.forEach((l, i) => assert.ok(i === 0 || l <= levels[i - 1] + 1, `${p}: heading level jumps from h${levels[i - 1]} to h${l}`));
     for (const m of html.matchAll(/<img\b[^>]*>/g)) assert.ok(/\balt="/.test(m[0]), `${p}: img without alt`);
@@ -115,6 +117,39 @@ test('every videos page carries the licence line, a transcript where it is an ep
     assert.ok(html.includes('id="sources"'), `${e.num}: sources`);
     assert.ok(!/autoplay/.test(html), `${e.num}: no autoplay`);
   }
+});
+
+test('the credits page is written for a public reader and never mentions 10, 31 or 32', () => {
+  const html = read('videos/credits/index.html');
+  const main = /<main[\s\S]*<\/main>/.exec(html)[0];
+  const text = main.replace(/<[^>]*>/g, ' ');
+  for (const n of DRAFTS) assert.ok(!new RegExp(`(?<![0-9.])${n}(?![0-9])`).test(text), `credits page mentions ${n}`);
+  assert.deepEqual(findWithheld(html, data.withheld), []);
+  for (const w of [/TODO/i, /\bdrafts?\b/i, /unpublished/i, /withheld/i, /\btests?\b/i, /repositor/i, /\.py\b/, /\.md\b/, /\.json\b/, /sha256/i, /owner's ruling/i, /not verified/i]) {
+    assert.ok(!w.test(text), `credits page carries internal wording: ${w}`);
+  }
+  for (const must of ['© 2026 Rob Knowles', 'CC BY-NC-ND 4.0', 'SIL Open Font License 1.1', 'DejaVu Sans Mono', 'Bitstream Vera', 'Arev', 'Kokoro-82M', 'Apache License 2.0']) {
+    assert.ok(text.includes(must), `credits page lacks ${must}`);
+  }
+  const links = [...main.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links, ['https://creativecommons.org/licenses/by-nc-nd/4.0/']);
+  assert.ok(main.includes('>https://creativecommons.org/licenses/by-nc-nd/4.0/</a>'), 'the licence URL is shown as a plain link');
+});
+
+test('while unadvertised, no page outside videos/ links to /videos (nav, homepage, footers, anywhere)', () => {
+  const skip = new Set(['.git', 'node_modules', 'videos', 'pagefind']);
+  const all = [];
+  (function scan(dir) {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) { if (!skip.has(name)) scan(p); } else if (/\.html?$/.test(name)) all.push(relative(ROOT, p).split('\\').join('/'));
+    }
+  }(ROOT));
+  assert.ok(all.length >= 20, 'expected the site pages');
+  const linking = all.filter((p) => /href="(?:https?:\/\/(?:www\.)?insiderthreatanalyst\.com)?\/?(?:\.\.\/)*videos(?:[\/"#?])/i.test(read(p)));
+  if (cfg.advertised) assert.ok(linking.length > 0, 'advertised, but no page links to /videos');
+  else assert.deepEqual(linking, [], 'these pages link to /videos while it is unadvertised');
+  assert.equal(read('_nav/nav.html').includes('href="/videos/"'), cfg.advertised, '_nav/nav.html must follow the advertised switch');
 });
 
 test('videos come only from the one configured host, never pages.dev, and that host is on the CSP media-src line', () => {

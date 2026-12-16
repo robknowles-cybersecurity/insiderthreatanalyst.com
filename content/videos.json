@@ -5665,104 +5665,12 @@
    "attack_notice": []
   }
  ],
- "credits": [
-  {
-   "type": "p",
-   "text": "Video licence: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0), https://creativecommons.org/licenses/by-nc-nd/4.0/"
-  },
-  {
-   "type": "p",
-   "text": "© 2026 Rob Knowles. In plain words: share with credit, no commercial use, no edited versions. Legal code: https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en (owner's ruling, 2026-12-16)."
-  },
-  {
-   "type": "p",
-   "text": "What this covers, and what it does not:"
-  },
-  {
-   "type": "ul",
-   "items": [
-    "It covers the videos and their scripts (the on-screen and spoken text).",
-    "It does NOT cover the third-party material listed below. The fonts, the voice model and the MITRE ATT&CK material keep their own terms.",
-    "It does NOT cover the code. The code in this private repository is not licensed for reuse, so there is no LICENSE file at the repo root."
-   ]
-  },
-  {
-   "type": "h2",
-   "text": "Fonts"
-  },
-  {
-   "type": "p",
-   "text": "No font file is in this repository; the renderer reads the fonts installed on the machine. The licence texts are kept here so the attribution travels with the project."
-  },
-  {
-   "type": "table",
-   "head": [
-    "Font",
-    "Licence"
-   ],
-   "rows": [
-    [
-     "Inter and Inter Display (The Inter Project Authors)",
-     "SIL Open Font License 1.1. \"Inter\" is a Reserved Font Name."
-    ],
-    [
-     "DejaVu Sans Mono",
-     "Bitstream Vera Fonts copyright (Bitstream, Inc.) and Arev Fonts copyright (Tavmjong Bah), both free permissive licences; the DejaVu changes are public domain. It is not the OFL."
-    ]
-   ]
-  },
-  {
-   "type": "ul",
-   "items": [
-    "Inter licence text: https://raw.githubusercontent.com/rsms/inter/master/LICENSE.txt (sha256 `262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a`).",
-    "DejaVu licence text: https://raw.githubusercontent.com/dejavu-fonts/dejavu-fonts/master/LICENSE (sha256 `7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93`).",
-    "The OFL says its terms do not apply to a document made with the font, and neither licence asks for a credit in a video. The credit is given as a courtesy."
-   ]
-  },
-  {
-   "type": "h2",
-   "text": "Narration voice"
-  },
-  {
-   "type": "ul",
-   "items": [
-    "Engine and voice, from every `episodes/*/narration/narration.json` (35 narrated episodes): kokoro-onnx 0.6.1, model `kokoro-v1.0.onnx`, voice `af_heart`, speed 0.82.",
-    "Model: Kokoro-82M by hexgrad, Apache License 2.0. Checked in three places: the model card at https://huggingface.co/hexgrad/Kokoro-82M (licence apache-2.0, \"Apache-licensed weights\"), the README of https://github.com/hexgrad/kokoro, and the README of https://github.com/thewh1teagle/kokoro-onnx (\"kokoro model: Apache 2.0\"). Licence text: `licenses/Kokoro-Apache-2.0.txt`, from https://raw.githubusercontent.com/hexgrad/kokoro/main/LICENSE (sha256 `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`).",
-    "kokoro-onnx (the runtime wrapper by thewh1teagle) is MIT licensed. It makes the clips and is not part of any video.",
-    "The model card says the model was trained only on permissive or non-copyrighted audio, names two small CC BY datasets (Koniwa, CC BY 3.0; SIWIS, CC BY 4.0), asks for no attribution wording and states no usage restriction."
-   ]
-  },
-  {
-   "type": "h2",
-   "text": "Music"
-  },
-  {
-   "type": "p",
-   "text": "Made by this project's own code in `lib/music.py` (numpy only, no samples, no third-party audio)."
-  },
-  {
-   "type": "h2",
-   "text": "MITRE ATT&CK"
-  },
-  {
-   "type": "p",
-   "text": "Episodes 01, 13 and 33 cite or name MITRE ATT&CK® content. Each carries this notice in its `SOURCES.md`; episode 13 also shows it on screen in its credits scene. The episodes are not affiliated with, sponsored by or endorsed by MITRE."
-  },
-  {
-   "type": "p",
-   "text": "MITRE ATT&CK® and ATT&CK® are registered trademarks of The MITRE Corporation."
-  },
-  {
-   "type": "p",
-   "text": "© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation."
-  },
-  {
-   "type": "p",
-   "text": "The MITRE Corporation (MITRE) hereby grants you a non-exclusive, royalty-free license to use ATT&CK® for research, development, and commercial purposes. Any copy you make for such purposes is authorized provided that you reproduce MITRE's copyright designation and this license in any such copy."
-  },
-  {
-   "type": "p",
-   "text": "Wording read on 2026-12-16 from https://attack.mitre.org/resources/legal-and-branding/terms-of-use/ (licence paragraph and copyright designation) and https://attack.mitre.org/resources/legal-and-branding/ (trademark line). MITRE's page shows the current year in the designation; check it again when an episode is re-rendered in a later year. The branding page also asks that the first written reference read \"MITRE ATT&CK®\" with the mark."
-  }
- ]
+ "credits": {
+  "attack_notice": [
+   "Episodes 01, 13 and 33 cite or name MITRE ATT&CK® content. The episodes are not affiliated with, sponsored by or endorsed by MITRE.",
+   "MITRE ATT&CK® and ATT&CK® are registered trademarks of The MITRE Corporation.",
+   "© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.",
+   "The MITRE Corporation (MITRE) hereby grants you a non-exclusive, royalty-free license to use ATT&CK® for research, development, and commercial purposes. Any copy you make for such purposes is authorized provided that you reproduce MITRE's copyright designation and this license in any such copy."
+  ]
+ }
 }

@@ -4,7 +4,8 @@
 //   videos/index.html          the index, grouped by track
 //   videos/NN/index.html       one page per released episode (URL /videos/NN/,
 //                              the address printed on each video's end card)
-//   videos/credits/index.html  credits and licences
+//   videos/credits/index.html  credits and licences (public wording written here;
+//                              only the MITRE ATT&CK notice comes from the data)
 //
 // Same contract as tools/build-nav.sh and tools/build-high-risk-roles.mjs:
 //   IDEMPOTENT   running it twice yields byte-identical output.
@@ -23,8 +24,11 @@
 //                 manifest (so the sitemap, the search index and the anchor check
 //                 never see it) and the homepage does not mention it. true: the
 //                 noindex goes, the pages join _nav/pages.txt, and the homepage
-//                 gets one line. After changing it run this script, then
-//                 tools/build-nav.sh, then the sitemap build.
+//                 gets one line. The "Videos" link in _nav/nav.html follows the
+//                 same switch: this script removes it while false and puts it
+//                 back (after Papers) when true, so no page of the site links
+//                 to /videos/ until then. After changing it run this script,
+//                 then tools/build-nav.sh, then the sitemap build.
 //
 // HOW THE NAV GETS IN: while unadvertised, a videos page declares itself out of
 // the manifest with a NAV:NONE marker (the documented way to keep a page out of
@@ -96,7 +100,7 @@ const nums = new Set();
 });
 if (!data.episodes?.length) problems.push(`${DATA}: no episodes`);
 if (!data.withheld?.numbers?.length) problems.push(`${DATA}: the withheld list is missing`);
-if (!data.credits?.length) problems.push(`${DATA}: no credits`);
+if (!data.credits?.attack_notice?.length) problems.push(`${DATA}: the MITRE ATT&CK notice is missing from credits`);
 if (problems.length) fail(problems);
 
 const videoUrl = (e) => cfg.video_url.replace(/\{file\}/g, e.file).replace(/\{num\}/g, e.num).replace(/\{slug\}/g, e.slug);
@@ -113,7 +117,16 @@ const FOOT_SCRIPT = pick(/<script>\s*requestAnimationFrame\([\s\S]*?<\/script>/,
 const THEME_BTN = pick(/<button class="theme-toggle"[^>]*>[^<]*<\/button>/, 'the theme button');
 
 // Canonical nav = _nav/nav.html from its first <nav line onward (what build-nav.sh does).
-const navLines = read(NAV_SRC).split('\n');
+// The "Videos" nav link follows the switch: absent while unadvertised, placed
+// after Papers once advertised. tools/build-nav.sh then carries it to every page.
+const NAV_LINK = '<a href="/videos/">Videos</a>\n';
+const NAV_ANCHOR = '<a href="/papers/">Papers</a>\n';
+let navSrc = read(NAV_SRC).split(NAV_LINK).join('');
+if (ADVERTISED) {
+  if (navSrc.split(NAV_ANCHOR).length !== 2) fail([`${NAV_SRC}: expected exactly one Papers link to place the Videos link after`]);
+  navSrc = navSrc.replace(NAV_ANCHOR, NAV_ANCHOR + NAV_LINK);
+}
+const navLines = navSrc.split('\n');
 const navStart = navLines.findIndex((l) => l.includes('<nav '));
 if (navStart < 0) fail([`${NAV_SRC}: no <nav> found`]);
 const CANON = navLines.slice(navStart).join('\n').replace(/\n*$/, '\n');
@@ -325,20 +338,26 @@ function episodePage(e) {
 }
 
 function creditsPage() {
+  const cc = 'https://creativecommons.org/licenses/by-nc-nd/4.0/';
   const out = [];
   out.push('<p class="vid-crumb"><a href="/videos/">All videos</a></p>');
   out.push('<div class="vid-credits">');
-  data.credits.forEach((b) => {
-    if (b.type === 'h2') out.push(`<h2>${esc(b.text)}</h2>`);
-    else if (b.type === 'p') out.push(`<p>${inline(b.text)}</p>`);
-    else if (b.type === 'ul') out.push('<ul>' + b.items.map((x) => `<li>${inline(x)}</li>`).join('\n') + '</ul>');
-    else if (b.type === 'table') {
-      out.push('<div class="vid-table-wrap"><table>');
-      out.push('<thead><tr>' + b.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('') + '</tr></thead>');
-      out.push('<tbody>' + b.rows.map((r) => '<tr>' + r.map((c, i) => (i === 0 ? `<th scope="row">${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join('') + '</tr>').join('\n') + '</tbody>');
-      out.push('</table></div>');
-    }
-  });
+  out.push('<h2 id="licence">Video licence</h2>');
+  out.push('<p>The explainer videos and their scripts (the spoken and on-screen text) are © 2026 Rob Knowles, licensed under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0).</p>');
+  out.push('<p>In plain words: share with credit, no commercial use, no edited versions.</p>');
+  out.push(`<p>Licence: ${ext(cc, cc)}</p>`);
+  out.push('<p>This licence covers the videos and their scripts only. The fonts, the narration voice model and the MITRE ATT&amp;CK material named below keep their own terms.</p>');
+  out.push('<h2 id="fonts">Fonts</h2>');
+  out.push('<ul>');
+  out.push('<li>Inter, © The Inter Project Authors. SIL Open Font License 1.1. "Inter" is a Reserved Font Name.</li>');
+  out.push('<li>DejaVu Sans Mono. Bitstream Vera Fonts copyright (Bitstream, Inc.) and Arev Fonts copyright (Tavmjong Bah), under their licence terms; the DejaVu changes are public domain.</li>');
+  out.push('</ul>');
+  out.push('<h2 id="narration">Narration voice</h2>');
+  out.push('<p>The narration is a synthetic voice, made with Kokoro-82M by hexgrad. Apache License 2.0.</p>');
+  out.push('<h2 id="music">Music</h2>');
+  out.push('<p>The music is generated by the project\'s own code. No samples and no third-party audio.</p>');
+  out.push('<h2 id="attack">MITRE ATT&amp;CK</h2>');
+  data.credits.attack_notice.forEach((p) => out.push(`<p>${inline(p)}</p>`));
   out.push('</div>');
   return page({
     path: 'videos/credits/index.html',
@@ -350,6 +369,7 @@ function creditsPage() {
 }
 
 const files = new Map();
+files.set(NAV_SRC, navSrc);
 files.set('videos/index.html', indexPage());
 data.episodes.forEach((e) => files.set(`videos/${e.num}/index.html`, episodePage(e)));
 files.set('videos/credits/index.html', creditsPage());

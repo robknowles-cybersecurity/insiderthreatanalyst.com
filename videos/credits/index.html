@@ -58,7 +58,6 @@
 <a href="/cpe">CPE Resources</a>
 <a href="/education">Education &amp; Training</a>
 <a href="/papers/">Papers</a>
-<a href="/videos/">Videos</a>
 <a href="/reviews">Reviews</a>
 <a href="/changelog">Changelog</a>
 <a href="/suggest">Suggest</a>
@@ -71,35 +70,25 @@
 <main class="main vid-main" id="main-content" data-pagefind-ignore>
 <p class="vid-crumb"><a href="/videos/">All videos</a></p>
 <div class="vid-credits">
-<p>Video licence: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0), <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by-nc-nd/4.0/</a></p>
-<p>© 2026 Rob Knowles. In plain words: share with credit, no commercial use, no edited versions. Legal code: <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en" target="_blank" rel="noopener">https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en</a> (owner's ruling, 2026-12-16).</p>
-<p>What this covers, and what it does not:</p>
-<ul><li>It covers the videos and their scripts (the on-screen and spoken text).</li>
-<li>It does NOT cover the third-party material listed below. The fonts, the voice model and the MITRE ATT&amp;CK material keep their own terms.</li>
-<li>It does NOT cover the code. The code in this private repository is not licensed for reuse, so there is no LICENSE file at the repo root.</li></ul>
-<h2>Fonts</h2>
-<p>No font file is in this repository; the renderer reads the fonts installed on the machine. The licence texts are kept here so the attribution travels with the project.</p>
-<div class="vid-table-wrap"><table>
-<thead><tr><th scope="col">Font</th><th scope="col">Licence</th></tr></thead>
-<tbody><tr><th scope="row">Inter and Inter Display (The Inter Project Authors)</th><td>SIL Open Font License 1.1. &quot;Inter&quot; is a Reserved Font Name.</td></tr>
-<tr><th scope="row">DejaVu Sans Mono</th><td>Bitstream Vera Fonts copyright (Bitstream, Inc.) and Arev Fonts copyright (Tavmjong Bah), both free permissive licences; the DejaVu changes are public domain. It is not the OFL.</td></tr></tbody>
-</table></div>
-<ul><li>Inter licence text: <a href="https://raw.githubusercontent.com/rsms/inter/master/LICENSE.txt" target="_blank" rel="noopener">https://raw.githubusercontent.com/rsms/inter/master/LICENSE.txt</a> (sha256 <code>262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a</code>).</li>
-<li>DejaVu licence text: <a href="https://raw.githubusercontent.com/dejavu-fonts/dejavu-fonts/master/LICENSE" target="_blank" rel="noopener">https://raw.githubusercontent.com/dejavu-fonts/dejavu-fonts/master/LICENSE</a> (sha256 <code>7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93</code>).</li>
-<li>The OFL says its terms do not apply to a document made with the font, and neither licence asks for a credit in a video. The credit is given as a courtesy.</li></ul>
-<h2>Narration voice</h2>
-<ul><li>Engine and voice, from every <code>episodes/*/narration/narration.json</code> (35 narrated episodes): kokoro-onnx 0.6.1, model <code>kokoro-v1.0.onnx</code>, voice <code>af_heart</code>, speed 0.82.</li>
-<li>Model: Kokoro-82M by hexgrad, Apache License 2.0. Checked in three places: the model card at <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">https://huggingface.co/hexgrad/Kokoro-82M</a> (licence apache-2.0, &quot;Apache-licensed weights&quot;), the README of <a href="https://github.com/hexgrad/kokoro" target="_blank" rel="noopener">https://github.com/hexgrad/kokoro</a>, and the README of <a href="https://github.com/thewh1teagle/kokoro-onnx" target="_blank" rel="noopener">https://github.com/thewh1teagle/kokoro-onnx</a> (&quot;kokoro model: Apache 2.0&quot;). Licence text: <code>licenses/Kokoro-Apache-2.0.txt</code>, from <a href="https://raw.githubusercontent.com/hexgrad/kokoro/main/LICENSE" target="_blank" rel="noopener">https://raw.githubusercontent.com/hexgrad/kokoro/main/LICENSE</a> (sha256 <code>c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4</code>).</li>
-<li>kokoro-onnx (the runtime wrapper by thewh1teagle) is MIT licensed. It makes the clips and is not part of any video.</li>
-<li>The model card says the model was trained only on permissive or non-copyrighted audio, names two small CC BY datasets (Koniwa, CC BY 3.0; SIWIS, CC BY 4.0), asks for no attribution wording and states no usage restriction.</li></ul>
-<h2>Music</h2>
-<p>Made by this project's own code in <code>lib/music.py</code> (numpy only, no samples, no third-party audio).</p>
-<h2>MITRE ATT&amp;CK</h2>
-<p>Episodes 01, 13 and 33 cite or name MITRE ATT&amp;CK® content. Each carries this notice in its <code>SOURCES.md</code>; episode 13 also shows it on screen in its credits scene. The episodes are not affiliated with, sponsored by or endorsed by MITRE.</p>
+<h2 id="licence">Video licence</h2>
+<p>The explainer videos and their scripts (the spoken and on-screen text) are © 2026 Rob Knowles, licensed under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0).</p>
+<p>In plain words: share with credit, no commercial use, no edited versions.</p>
+<p>Licence: <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by-nc-nd/4.0/</a></p>
+<p>This licence covers the videos and their scripts only. The fonts, the narration voice model and the MITRE ATT&amp;CK material named below keep their own terms.</p>
+<h2 id="fonts">Fonts</h2>
+<ul>
+<li>Inter, © The Inter Project Authors. SIL Open Font License 1.1. "Inter" is a Reserved Font Name.</li>
+<li>DejaVu Sans Mono. Bitstream Vera Fonts copyright (Bitstream, Inc.) and Arev Fonts copyright (Tavmjong Bah), under their licence terms; the DejaVu changes are public domain.</li>
+</ul>
+<h2 id="narration">Narration voice</h2>
+<p>The narration is a synthetic voice, made with Kokoro-82M by hexgrad. Apache License 2.0.</p>
+<h2 id="music">Music</h2>
+<p>The music is generated by the project's own code. No samples and no third-party audio.</p>
+<h2 id="attack">MITRE ATT&amp;CK</h2>
+<p>Episodes 01, 13 and 33 cite or name MITRE ATT&amp;CK® content. The episodes are not affiliated with, sponsored by or endorsed by MITRE.</p>
 <p>MITRE ATT&amp;CK® and ATT&amp;CK® are registered trademarks of The MITRE Corporation.</p>
 <p>© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.</p>
 <p>The MITRE Corporation (MITRE) hereby grants you a non-exclusive, royalty-free license to use ATT&amp;CK® for research, development, and commercial purposes. Any copy you make for such purposes is authorized provided that you reproduce MITRE's copyright designation and this license in any such copy.</p>
-<p>Wording read on 2026-12-16 from <a href="https://attack.mitre.org/resources/legal-and-branding/terms-of-use/" target="_blank" rel="noopener">https://attack.mitre.org/resources/legal-and-branding/terms-of-use/</a> (licence paragraph and copyright designation) and <a href="https://attack.mitre.org/resources/legal-and-branding/" target="_blank" rel="noopener">https://attack.mitre.org/resources/legal-and-branding/</a> (trademark line). MITRE's page shows the current year in the designation; check it again when an episode is re-rendered in a later year. The branding page also asks that the first written reference read &quot;MITRE ATT&amp;CK®&quot; with the mark.</p>
 </div>
 </main>
 

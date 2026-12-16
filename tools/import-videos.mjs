@@ -215,54 +215,26 @@ const episodes = released.map((r) => {
 });
 
 // ---------------------------------------------------------------------------
-// Credits: the public parts of the source's CREDITS.md, as simple blocks.
-// Left out: the note about where the on-screen wording lives, the "Used by" and
-// "Licence text" table columns (internal file paths), TODO lines, and the
-// "On-screen credits" and "Owed" sections (internal work lists).
+// Credits: the public wording of /videos/credits/ is written in
+// tools/build-videos.mjs. Only the MITRE ATT&CK notice is carried over, word
+// for word, from the source's CREDITS.md: every paragraph of its
+// "MITRE ATT&CK" section except the note on when the wording was read, and
+// without any sentence that points at a source file.
 // ---------------------------------------------------------------------------
-const KEEP = new Set(['', 'Fonts', 'Narration voice', 'Music', 'MITRE ATT&CK']);
-const DROP_COLS = new Set(['Used by', 'Licence text']);
-function creditsBlocks(md) {
-  const blocks = [];
-  let section = '';
-  let para = [];
-  let list = null;
-  let table = null;
-  const flush = () => {
-    if (para.length) { blocks.push({ type: 'p', text: para.join(' ') }); para = []; }
-    if (list) { blocks.push({ type: 'ul', items: list }); list = null; }
-    if (table) { blocks.push(table); table = null; }
-  };
-  for (const line of md.split('\n')) {
-    if (line.startsWith('# ')) continue;
-    if (line.startsWith('## ')) { flush(); section = line.slice(3).trim(); if (KEEP.has(section)) blocks.push({ type: 'h2', text: section }); continue; }
-    if (!KEEP.has(section)) continue;
-    if (!line.trim()) { flush(); continue; }
-    if (line.startsWith('|')) {
-      if (para.length || list) flush();
-      const c = cellsOf(line);
-      if (c.every((x) => /^:?-+:?$/.test(x))) continue;
-      if (!table) table = { type: 'table', head: c, rows: [] }; else table.rows.push(c);
-      continue;
-    }
-    if (/^- /.test(line)) { if (para.length || table) flush(); (list = list || []).push(line.slice(2).trim()); continue; }
-    if (/^\s+\S/.test(line) && list) { list[list.length - 1] += ' ' + line.trim(); continue; }
-    if (list || table) flush();
-    para.push(line.trim());
-  }
-  flush();
-  return blocks.map((b) => {
-    if (b.type === 'table') {
-      const keep = b.head.map((h, i) => (DROP_COLS.has(h) ? -1 : i)).filter((i) => i >= 0);
-      return { type: 'table', head: keep.map((i) => b.head[i]), rows: b.rows.map((r) => keep.map((i) => r[i] || '')) };
-    }
-    if (b.type === 'ul') return { type: 'ul', items: b.items.filter((x) => !/^TODO\b/.test(x) && !/tools\/narration\//.test(x)) };
-    return b;
-  }).filter((b) => !(b.type === 'ul' && !b.items.length)
-    && !(b.type === 'p' && /lib\/credits\.py|tests\/test_credits\.py/.test(b.text)));
+function attackNotice(md) {
+  const at = md.indexOf('\n## MITRE ATT&CK\n');
+  if (at < 0) return [];
+  const rest = md.slice(at + '\n## MITRE ATT&CK\n'.length);
+  const end = rest.search(/\n## /);
+  return (end >= 0 ? rest.slice(0, end) : rest).split(/\n\s*\n/)
+    .map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)
+    .filter((p) => !/^Wording read on/.test(p))
+    .map((p) => p.split(/(?<=[.])\s+/).filter((sentence) => !sentence.includes('`')).join(' '))
+    .filter(Boolean);
 }
-const credits = creditsBlocks(read('CREDITS.md'));
-if (!credits.some((b) => b.type === 'p' && /CC BY-NC-ND 4\.0/.test(b.text))) die(['CREDITS.md: the video licence line was not found']);
+const credits = { attack_notice: attackNotice(read('CREDITS.md')) };
+if (credits.attack_notice.length < 4) die(['CREDITS.md: the MITRE ATT&CK notice was not found']);
+if (!/CC BY-NC-ND 4\.0/.test(read('CREDITS.md')) || !/© 2026 Rob Knowles/.test(read('CREDITS.md'))) die(['CREDITS.md: the video licence line was not found']);
 
 // ---------------------------------------------------------------------------
 // Checks, then write.
