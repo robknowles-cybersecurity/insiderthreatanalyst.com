@@ -62,7 +62,8 @@
 .pathway-link{display:inline-flex;align-items:center;gap:0.25rem;padding:0.3rem 0.65rem;font-size:0.72rem;font-weight:500;color:var(--fg2);background:var(--bg3);border:1px solid var(--border);border-radius:6px;text-decoration:none;transition:all 0.15s}
 .pathway-link:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
 [data-theme="dark"] .pathway-link:hover{box-shadow:0 0 6px rgba(108,180,255,0.1)}
-.pathway-link .pl-arrow{font-size:0.6rem;opacity:0.5;transition:opacity 0.15s}
+/* PE-536 (WCAG 1.4.3): the arrows were faded to 0.5 (2.67:1 light, 3.51:1 dark); 0.75 is 5.09:1 and 5.96:1 */
+.pathway-link .pl-arrow{font-size:0.6rem;opacity:0.75;transition:opacity 0.15s}
 .pathway-link:hover .pl-arrow{opacity:1}
 
 .quick-stats{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0 0.5rem;padding:0.75rem 0}
@@ -212,7 +213,7 @@
 
 </main>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

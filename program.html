@@ -56,6 +56,22 @@
 [data-theme="dark"] .card{border-color:var(--border);border-left:2px solid var(--accent);box-shadow:var(--card-shadow),0 0 12px rgba(108,180,255,0.08)}
 .card-header{padding:0.55rem 0.9rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg3);transition:background 0.3s}
 .card-title{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--fg3)}
+/* PE-536 (WCAG 1.4.3): the per-section card-title hues are set inline. Each override keeps the hue and moves it toward the text colour just far enough for 4.5:1 on the header ground (light #f1f5f9, dark #1e2d44). Hues that already pass are left alone. */
+[data-theme="light"] .card-title[style*="#0891b2"]{color:#087896!important}
+[data-theme="light"] .card-title[style*="#0d9488"]{color:#0c7c76!important}
+[data-theme="light"] .card-title[style*="#16a34a"]{color:#138042!important}
+[data-theme="light"] .card-title[style*="#3b82f6"]{color:#316ccd!important}
+[data-theme="light"] .card-title[style*="#d97706"]{color:#a35e0f!important}
+[data-theme="light"] .card-title[style*="#db2777"]{color:#ce2672!important}
+[data-theme="light"] .card-title[style*="#ea580c"]{color:#bd4b12!important}
+[data-theme="dark"] .card-title[style*="#0891b2"]{color:#2da1bd!important}
+[data-theme="dark"] .card-title[style*="#0d9488"]{color:#31a49a!important}
+[data-theme="dark"] .card-title[style*="#16a34a"]{color:#28aa58!important}
+[data-theme="dark"] .card-title[style*="#3b82f6"]{color:#5693f6!important}
+[data-theme="dark"] .card-title[style*="#7c3aed"]{color:#a77ff1!important}
+[data-theme="dark"] .card-title[style*="#d97706"]{color:#da7d12!important}
+[data-theme="dark"] .card-title[style*="#db2777"]{color:#e26da3!important}
+[data-theme="dark"] .card-title[style*="#ea580c"]{color:#eb7030!important}
 .card-count{font-size:0.62rem;color:var(--fg4);background:var(--bg2);padding:1px 7px;border-radius:10px}
 .card-body{padding:0.8rem 0.9rem}
 .section-full{grid-column:1/-1}
@@ -98,18 +114,19 @@
 [data-theme="dark"] .tool-item.tl-assess{box-shadow:0 0 6px rgba(236,72,153,0.08)}
 [data-theme="dark"] .tool-item.tl-manage{box-shadow:0 0 6px rgba(6,182,212,0.08)}
 
+/* PE-536 (WCAG 1.4.3): pill text on its tint was 3.07 (intel), 3.15 (physical) and 4.21:1 (legal); each moves toward the text colour just far enough for 4.6:1. Hover grounds were the 400-500 hues under white (2.2 to 4.2:1) and now use the same darker hue, 4.8 to 5.7:1 under white */
 .adj-pill{display:inline-block;padding:0.22rem 0.5rem;border:1px solid var(--border);border-radius:5px;font-size:0.7rem;margin:0 0.15rem 0.2rem 0;color:var(--fg2);background:var(--bg3);text-decoration:none;transition:border-color 0.15s}
 .adj-pill:hover{border-color:var(--accent);color:var(--accent)}
 .adj-pill.adj-cyber{border-color:#3b82f6;color:#2563eb;background:var(--accent-bg)}
-.adj-pill.adj-cyber:hover{background:#3b82f6;color:#fff}
-.adj-pill.adj-intel{border-color:#f59e0b;color:#d97706;background:#fffbeb}
-.adj-pill.adj-intel:hover{background:#f59e0b;color:#fff}
-.adj-pill.adj-physical{border-color:#16a34a;color:#16a34a;background:#f0fdf4}
-.adj-pill.adj-physical:hover{background:#16a34a;color:#fff}
+.adj-pill.adj-cyber:hover{background:#2563eb;color:#fff}
+.adj-pill.adj-intel{border-color:#f59e0b;color:#a9610e;background:#fffbeb}
+.adj-pill.adj-intel:hover{background:#a9610e;color:#fff}
+.adj-pill.adj-physical{border-color:#16a34a;color:#138342;background:#f0fdf4}
+.adj-pill.adj-physical:hover{background:#138342;color:#fff}
 .adj-pill.adj-human{border-color:#8b5cf6;color:#7c3aed;background:#f5f3ff}
-.adj-pill.adj-human:hover{background:#8b5cf6;color:#fff}
-.adj-pill.adj-legal{border-color:#ec4899;color:#db2777;background:#fdf2f8}
-.adj-pill.adj-legal:hover{background:#ec4899;color:#fff}
+.adj-pill.adj-human:hover{background:#7c3aed;color:#fff}
+.adj-pill.adj-legal{border-color:#ec4899;color:#ce2672;background:#fdf2f8}
+.adj-pill.adj-legal:hover{background:#ce2672;color:#fff}
 [data-theme="dark"] .adj-pill.adj-cyber{border-color:#6cb4ff;color:#6cb4ff;background:rgba(108,180,255,0.1)}
 [data-theme="dark"] .adj-pill.adj-intel{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,0.1)}
 [data-theme="dark"] .adj-pill.adj-physical{border-color:#4ade80;color:#4ade80;background:rgba(74,222,128,0.1)}
@@ -408,7 +425,7 @@
 
 </main>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

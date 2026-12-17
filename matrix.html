@@ -52,7 +52,9 @@ html{font-size:16px}body{font-family:var(--font-sans);color:var(--fg);background
 .header-right a:hover{opacity:1;border-color:rgba(255,255,255,0.4)}
 .theme-toggle{background:none;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:var(--header-fg);padding:0.3rem 0.6rem;font-family:inherit;font-size:0.72rem;cursor:pointer}
 
-.filters{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.06);padding:0.6rem 0;transition:background 0.3s}
+.filters{position:sticky;top:var(--ita-nav-h,0px);z-index:50;background:var(--bg2);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.06);padding:0.6rem 0;transition:background 0.3s}
+/* PE-536 (WCAG 2.4.11, 1.4.10): docks under the sticky site nav (search.js sets --ita-nav-h) instead of sliding beneath it; scrolls with the page when the viewport is too short or narrow to spare the room */
+@media(max-width:768px),(max-height:500px){.filters{position:static}}
 .filters-inner{max-width:1400px;margin:0 auto;padding:0 1.5rem}
 .filter-row{display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
 .filter-group{display:flex;flex-direction:column;gap:0.15rem}
@@ -60,12 +62,17 @@ html{font-size:16px}body{font-family:var(--font-sans);color:var(--fg);background
 .filter-toggle{font-family:inherit;font-size:0.9rem;line-height:1;background:none;border:none;color:var(--fg3);cursor:pointer;padding:0;border-radius:3px;opacity:0.5;transition:opacity 0.15s,background 0.15s;min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;margin:-0.5rem 0}
 .filter-toggle:hover,.filter-toggle:focus{opacity:1;background:var(--bg)}
 .filter-options{display:flex;gap:0.25rem;flex-wrap:wrap}
-.chip{padding:0.2rem 0.55rem;border:1px solid var(--border);border-radius:5px;font-size:0.68rem;cursor:pointer;background:var(--bg2);color:var(--fg3);transition:all 0.15s;user-select:none}
+.chip{padding:0.2rem 0.55rem;border:1px solid var(--border);border-radius:5px;font-size:0.68rem;cursor:pointer;background:var(--bg2);color:var(--fg3);transition:all 0.15s;user-select:none;min-height:24px}
 .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chip:hover{border-color:var(--accent)}
 .chip-nice.on{background:var(--ksa-nice-fg);border-color:var(--ksa-nice-fg)}
 .chip-custom.on{background:var(--ksa-custom-fg);border-color:var(--ksa-custom-fg)}
 .chip-adj.on{background:var(--ksa-adj-fg);border-color:var(--ksa-adj-fg)}
+/* PE-536 (WCAG 1.4.3, 2.5.8): chips were 20.4px tall (24px minimum target). In dark, white on the light-blue/teal/lilac "on" grounds was 1.5 to 2.2:1; "on" chips take dark text there instead (8.5 to 12.2:1). Retired-KSA rows were faded to 0.75 (3.17:1); 0.95 keeps a hint of the fade at 4.76:1. Links in the source legend were #2563eb on the tints (4.23 to 4.44:1) and take #1d4ed8 (5.2:1 or better). The 32px "toggle all" buttons hung over the first row of chips; they are now 24px (still the minimum) and their label row is 24px tall, so nothing overlaps. In dark, the Reset button gets the same dark text. The toggle glyph sat at opacity 0.5 (2.07:1, under the 3:1 for a control's only visible cue); 0.75 gives 3.3:1 */
+[data-theme="dark"] .chip.on{color:#0c1222}
+[data-theme="light"] div[style*="background:var(--ksa-"] a{color:#1d4ed8}
+[data-theme="dark"] .chip[style*="background:var(--accent)"]{color:#0c1222!important}
+.filter-label{min-height:24px}.filter-toggle{min-width:24px;min-height:24px;opacity:0.75}
 .filter-count{font-size:0.68rem;color:var(--fg3);align-self:flex-end;padding-bottom:0.15rem}
 
 .main{max-width:1400px;margin:0 auto;padding:1rem 1.5rem}
@@ -81,7 +88,7 @@ html{font-size:16px}body{font-family:var(--font-sans);color:var(--fg);background
 .section-block.hidden{display:none}
 .matrix td{padding:0.35rem 0.5rem;border-bottom:1px solid var(--border);vertical-align:top;transition:background 0.15s}
 .matrix td.col-highlight{background:var(--col-hover)}
-.matrix .td-id{font-family:var(--font-mono);font-size:0.62rem;white-space:nowrap;width:60px}.mx-legacy{display:block;font-size:0.55rem;color:var(--fg4);margin-top:2px}.mx-tombstones{margin:1rem auto;max-width:1400px;padding:0 1.5rem;font-size:0.7rem;color:var(--fg3)}.mx-tombstones .tomb-row{padding:2px 0;opacity:0.75}tr.mx-hashhit>td{background:var(--accent-bg)}
+.matrix .td-id{font-family:var(--font-mono);font-size:0.62rem;white-space:nowrap;width:60px}.mx-legacy{display:block;font-size:0.55rem;color:var(--fg4);margin-top:2px}.mx-tombstones{margin:1rem auto;max-width:1400px;padding:0 1.5rem;font-size:0.7rem;color:var(--fg3)}.mx-tombstones .tomb-row{padding:2px 0;opacity:0.95}tr.mx-hashhit>td{background:var(--accent-bg)}
 .matrix .td-desc{min-width:280px;max-width:450px;color:var(--fg2)}
 .matrix .td-src{width:90px;text-align:center}
 .matrix .td-conc{width:70px;text-align:center;font-size:0.62rem;color:var(--fg4)}
@@ -275,7 +282,7 @@ html{font-size:16px}body{font-family:var(--font-sans);color:var(--fg);background
 <button class="btn" onclick="exportRAG()" style="margin-top:0.35rem">⬇ Download KSA matrix (JSON)</button>
 </section>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

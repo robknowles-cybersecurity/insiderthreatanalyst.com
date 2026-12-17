@@ -48,6 +48,8 @@
 .version{margin-bottom:2rem}
 .version-header{display:flex;align-items:baseline;gap:0.6rem;margin-bottom:0.5rem;padding-bottom:0.35rem;border-bottom:2px solid var(--accent)}
 .version-tag{font-family:var(--font-mono);font-size:0.82rem;font-weight:600;color:var(--accent)}
+/* PE-536 (WCAG 1.4.3): the v1.0.0 tag sets an inline green ground, which left blue text on green at 1.56:1. White on the next green down (#15803d) is 5.02:1 */
+.version-tag[style*="#16a34a"]{background:#15803d!important;color:#fff;padding:0 0.35rem;border-radius:4px}
 .version-date{font-size:0.72rem;color:var(--fg3)}
 .version-body{font-size:0.78rem;color:var(--fg2);line-height:1.7}
 .version-body ul{margin:0.3rem 0 0.3rem 1.2rem;list-style:disc}
