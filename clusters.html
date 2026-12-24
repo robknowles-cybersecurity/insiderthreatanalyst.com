@@ -72,7 +72,9 @@
 .pb-cluster-top a{color:var(--accent);text-decoration:none;font-size:0.6rem}
 .pb-empty{font-size:0.75rem;color:var(--fg4);font-style:italic}
 
-.section-jumpers{position:sticky;top:0;z-index:40;background:var(--bg2);border-bottom:1px solid var(--border);padding:0.45rem 0;transition:all 0.3s;box-shadow:none}
+.section-jumpers{position:sticky;top:var(--ita-nav-h,0px);z-index:40;background:var(--bg2);border-bottom:1px solid var(--border);padding:0.45rem 0;transition:all 0.3s;box-shadow:none}
+/* PE-536 (WCAG 2.4.11, 1.4.10): docks under the sticky site nav (search.js sets --ita-nav-h) instead of sliding beneath it; scrolls with the page when the viewport is too short to spare the room */
+@media(max-height:500px){.section-jumpers{position:static}}
 .section-jumpers.stuck{box-shadow:0 2px 8px rgba(0,0,0,0.08)}
 [data-theme="dark"] .section-jumpers.stuck{box-shadow:0 2px 12px rgba(0,0,0,0.4)}
 .jumper-inner{max-width:1100px;margin:0 auto;padding:0 1.5rem;display:flex;gap:0.3rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -115,6 +117,8 @@
 .train-list{list-style:none;padding:0;margin:0}
 .train-item{display:flex;align-items:baseline;gap:0.4rem;padding:0.2rem 0;font-size:0.7rem;border-bottom:1px solid var(--border)}
 .train-item:last-child{border-bottom:none}
+/* PE-536 (WCAG 1.4.12): with user text spacing the training notes ran past the card edge and were cut off by its overflow:hidden. Let them wrap instead */
+.train-item>*{min-width:0;overflow-wrap:anywhere}
 .train-cost{font-size:0.625rem;padding:1px 4px;border-radius:3px;white-space:nowrap;font-weight:600;flex-shrink:0}
 .cost-free{background:#dcfce7;color:#166534}
 .cost-low{background:#dbeafe;color:#1e40af}
@@ -255,7 +259,7 @@
 </main>
 
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

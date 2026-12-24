@@ -68,6 +68,12 @@
 .threat-header{padding:0.65rem 1rem;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;gap:0.5rem}
 .threat-icon{font-size:1.1rem}
 .threat-title{font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--fg)}
+/* PE-536 (WCAG 1.4.3): the per-section threat-title hues are set inline. Each override keeps the hue and moves it toward the text colour just far enough for 4.5:1 on the header ground (light #f1f5f9, dark #1e2d44). Hues that already pass are left alone. */
+[data-theme="light"] .threat-title[style*="#d97706"]{color:#a35e0f!important}
+[data-theme="light"] .threat-title[style*="#dc2626"]{color:#d62626!important}
+[data-theme="dark"] .threat-title[style*="#7c3aed"]{color:#a77ff1!important}
+[data-theme="dark"] .threat-title[style*="#d97706"]{color:#da7d12!important}
+[data-theme="dark"] .threat-title[style*="#dc2626"]{color:#e47172!important}
 .threat-body{padding:1rem}
 .threat-body p{font-size:0.8rem;color:var(--fg2);line-height:1.7;margin-bottom:0.6rem}
 /* PE-177: justify body prose on desktop; mobile stays ragged-right */
@@ -78,6 +84,10 @@
 .scenario-label{flex-shrink:0;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--accent);color:#fff;margin-top:0.15rem;height:fit-content}
 .scenario-label.warn{background:#f59e0b}
 .scenario-label.crit{background:#ef4444}
+/* PE-536 (WCAG 1.4.3): white on amber was 2.14:1, on #ef4444 3.76:1, and on the dark-theme accent 2.18:1. Amber keeps its ground and takes dark text (8.44:1); CRIT moves one step to #dc2626 (4.83:1); in dark, labels on the light-blue accent take dark text (8.54:1) */
+.scenario-label.warn{color:#0a1628}
+.scenario-label.crit{background:#dc2626}
+[data-theme="dark"] .scenario-label:not(.warn):not(.crit){color:#0c1222}
 .scenario-body{flex:1}
 .scenario-title{font-weight:600;font-size:0.82rem;color:var(--fg);margin-bottom:0.15rem}
 .scenario-desc{font-size:0.75rem;color:var(--fg2);line-height:1.6}
@@ -408,7 +418,7 @@
 
 </main>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>

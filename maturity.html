@@ -47,6 +47,9 @@
 [data-theme="dark"] .card{border-color:var(--border);border-left:2px solid var(--accent);box-shadow:var(--card-shadow),0 0 12px rgba(108,180,255,0.08)}
 .card-header{padding:0.55rem 0.9rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg3)}
 .card-title{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--fg3)}
+/* PE-536 (WCAG 1.4.3): the per-section card-title hues are set inline. Each override keeps the hue and moves it toward the text colour just far enough for 4.5:1 on the header ground (light #f1f5f9, dark #1e2d44). Hues that already pass are left alone. */
+[data-theme="light"] .card-title[style*="#0891b2"]{color:#087896!important}
+[data-theme="dark"] .card-title[style*="#0891b2"]{color:#2da1bd!important}
 .card-body{padding:0.8rem 0.9rem}
 
 .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.7rem}
@@ -140,7 +143,7 @@
 
 </main>
 
-<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback">
+<aside class="feedback-widget" id="feedback-widget" aria-label="Page feedback" aria-live="polite">
 <span>Helpful?</span>
 <button class="feedback-btn" onclick="sendFeedback('up',this)" title="Yes, this was helpful">👍</button>
 <button class="feedback-btn" onclick="sendFeedback('down',this)" title="Not helpful">👎</button>
