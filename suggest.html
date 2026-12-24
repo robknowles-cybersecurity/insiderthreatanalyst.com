@@ -242,10 +242,8 @@ function sendFeedback(vote,btn){const w=document.getElementById('feedback-widget
 // Source page tracking via URL param
 (function(){
   const params=new URLSearchParams(window.location.search);
-  const source=params.get('from')||'direct';
+  const from=params.get('from');
   const submitted=params.get('submitted');
-  
-  document.getElementById('source-field').value=source;
   
   const sourceNames={
     'framework':'Main framework',
@@ -268,12 +266,21 @@ function sendFeedback(vote,btn){const w=document.getElementById('feedback-widget
     'start':'Start Here',
     'papers':'Papers',
     'talks':'Talks',
+    'videos':'videos',
     'direct':'Direct link'
   };
-  const label=sourceNames[source]||source;
+  // Only a known page name is used; anything else in ?from= counts as 'direct'.
+  const source=Object.prototype.hasOwnProperty.call(sourceNames,from)?from:'direct';
+  
+  document.getElementById('source-field').value=source;
   
   if(source!=='direct'){
-    document.getElementById('source-display').innerHTML='<span style="font-size:0.72rem;color:var(--fg3)">Referring page:</span> <span class="source-badge">'+label+'</span>';
+    const lead=document.createElement('span'),badge=document.createElement('span');
+    lead.style.cssText='font-size:0.72rem;color:var(--fg3)';
+    lead.textContent='Referring page:';
+    badge.className='source-badge';
+    badge.textContent=sourceNames[source];
+    document.getElementById('source-display').append(lead,' ',badge);
   }
   
   // Show success message if redirected back after submission
