@@ -10,7 +10,9 @@
 //
 // RELEASED SET, derived here and nowhere else:
 //   a two-digit row of the source's SERIES.md Episodes table
-//   whose status does not contain DRAFT,
+//   whose status starts with "done" (the same test the source's own public
+//   build uses; a built episode the owner has not yet released says otherwise)
+//   and does not contain DRAFT,
 //   that has a rendered video, a duration in the preview metadata, a thumbnail
 //   and a narration script,
 //   and whose number is not in WITHHELD below (belt and braces: the owner's
@@ -73,7 +75,7 @@ for (const line of read('SERIES.md').split('\n')) {
   const m = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(c[1]);
   rows.push({
     num: c[0], fullTitle: c[1], title: m ? m[1] : c[1], sub: m ? m[2] : '', track,
-    draft: /DRAFT/i.test(c[3]), related: c[4].match(/\b\d\d\b/g) || [],
+    draft: /DRAFT/i.test(c[3]), held: !/^done\b/.test(c[3]), related: c[4].match(/\b\d\d\b/g) || [],
   });
 }
 if (!rows.length) die(['no episode rows found in SERIES.md']);
@@ -91,6 +93,7 @@ for (const r of rows) {
   const why = [];
   if (WITHHELD.includes(r.num)) why.push('withheld');
   if (r.draft) why.push('DRAFT');
+  else if (r.held) why.push('not released');
   if (!stemOf(r.num)) why.push('no video');
   if (!meta[r.num]) why.push('no duration');
   if (!dir || !existsSync(join(SRC, 'episodes', dir, 'narration', 'narration.json'))
@@ -100,7 +103,7 @@ for (const r of rows) {
 }
 const loose = rows.filter((r) => r.draft && !WITHHELD.includes(r.num)).map((r) => r.num);
 if (loose.length) console.error(`NOTE: DRAFT in SERIES.md but not in WITHHELD (still excluded): ${loose.join(', ')}`);
-const leaked = released.filter((r) => WITHHELD.includes(r.num) || r.draft);
+const leaked = released.filter((r) => WITHHELD.includes(r.num) || r.draft || r.held);
 if (leaked.length) die([`a withheld or draft episode reached the released set: ${leaked.map((r) => r.num).join(', ')}`]);
 
 // ---------------------------------------------------------------------------
@@ -130,7 +133,9 @@ for (const r of rows.filter((x) => WITHHELD.includes(x.num) || x.draft)) {
   }
 }
 const withheld = {
-  numbers: [...new Set([...WITHHELD, ...rows.filter((r) => r.draft).map((r) => r.num)])].sort(),
+  // Not-yet-released episodes: numbers only. Their titles are ordinary phrases a released
+  // transcript may use, so they are not fingerprinted; they are simply never imported.
+  numbers: [...new Set([...WITHHELD, ...rows.filter((r) => r.draft || r.held).map((r) => r.num)])].sort(),
   phrases: [...phraseSet.values()].sort((a, b) => a.sha256.localeCompare(b.sha256)),
 };
 
